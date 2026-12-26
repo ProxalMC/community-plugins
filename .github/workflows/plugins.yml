@@ -1,0 +1,64 @@
+name: Plugins
+
+# pull_request_target takes this file and the checks from main, so a pull request cannot change what
+# judges it. What it brings is only fetched and read out of git, never checked out and never run.
+on:
+  pull_request_target:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: plugins-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      # The version of Proxal that plugins are checked against. Raise it when the plugin API changes.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ProxalMC/Proxal
+          ref: v0.1.0
+          path: .proxal
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Test the checks
+        run: PROXAL=.proxal node --test .github/validate.test.mjs
+
+      - name: Fetch the pull request
+        if: github.event.pull_request
+        env:
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: git fetch --no-tags origin "refs/pull/$NUMBER/head"
+
+      - name: Check the plugins
+        env:
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          # A branch in this repository belongs to somebody who may push here.
+          TRUSTED: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+        run: node --disable-warning=ExperimentalWarning .github/validate.mjs .proxal "$HEAD" ${BASE:+"$BASE"}
+
+      - name: No keys or tokens
+        if: always()
+        env:
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: >
+          docker run --rm -v "$PWD:/repo:ro"
+          ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+          git /repo --redact --verbose --ignore-gitleaks-allow --log-opts="${BASE:+$BASE..}$HEAD"
