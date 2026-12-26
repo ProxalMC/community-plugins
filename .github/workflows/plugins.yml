@@ -1,9 +1,10 @@
 name: Plugins
 
-# pull_request_target takes this file and the checks from main, so a pull request cannot change what
-# judges it. What it brings is only fetched and read out of git, never checked out and never run.
+# The checks are taken from main, so a pull request can only change what judges it by changing this file,
+# which whoever reviews it sees. What it brings is only fetched and read out of git, never checked out and
+# never run. Not pull_request_target, which GitHub does not start in public repositories.
 on:
-  pull_request_target:
+  pull_request:
   push:
     branches: [main]
   workflow_dispatch:
@@ -22,13 +23,14 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
           persist-credentials: false
           fetch-depth: 0
-      # The version of Proxal that plugins are checked against. Raise it when the plugin API changes.
+      # Checked against the newest Proxal, which is what everybody gets.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ProxalMC/Proxal
-          ref: v0.1.0
+          ref: main
           path: .proxal
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0

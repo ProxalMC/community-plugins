@@ -4,7 +4,7 @@ Plugins for [Proxal](https://github.com/ProxalMC/Proxal), made by its players. E
 
 ## Installing one
 
-Copy its folder into `data/plugins/` of your Proxal. It shows up in the dashboard, switched off.
+Open the **Store** in the dashboard of Proxal (`/proxal dashboard` in the game) and click on Install. After that it is under Plugins, switched off. Whatever is merged here shows up in the store within a few minutes.
 
 **Plugins are not locked in.** They run inside Proxal and can do whatever it can, on your computer and with your account. Everything here was checked automatically and read by a person before it was merged. That is no guarantee, so look at what a plugin asks for before you turn it on.
 
