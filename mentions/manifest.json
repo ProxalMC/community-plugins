@@ -1,0 +1,16 @@
+{
+  "id": "mentions",
+  "name": "Mentions",
+  "description": "Plays a sound when somebody writes your name in chat, and keeps what they wrote for later.",
+  "version": "1.0.0",
+  "author": "ProxalMC",
+  "apiVersion": 1,
+  "dependencies": [],
+  "minecraftVersions": ["*"],
+  "servers": ["*"],
+  "permissions": ["client:send"],
+  "commands": [
+    { "name": "mentions", "description": "Show who mentioned you last" }
+  ],
+  "tab": "Mentions"
+}

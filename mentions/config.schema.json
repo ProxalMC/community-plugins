@@ -1,0 +1,5 @@
+[
+  { "key": "words", "type": "list", "default": [], "label": "Other words", "help": "Your name always counts. Add nicknames, for example" },
+  { "key": "sound", "type": "toggle", "default": true, "label": "Play a sound", "help": "Only on Minecraft 1.8" },
+  { "key": "actionbar", "type": "toggle", "default": true, "label": "Show it above the hotbar" }
+]
